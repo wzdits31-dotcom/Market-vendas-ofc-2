@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MarketZero 🛍️</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+:root {
+  --bg: #05050f;
+  --surface: #0d0d1e;
+  --surface2: #12122a;
+  --border: #1e1e3a;
+  --accent: #7c3aed;
+  --accent2: #a855f7;
+  --accent3: #06b6d4;
+  --text: #f0f0ff;
+  --muted: #6666aa;
+  --success: #34d399;
+  --error: #f87171;
+  --gold: #fbbf24;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+
+/* PARTICLES BG */
+#particles{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;}
+.particle{position:absolute;border-radius:50%;animation:float linear infinite;opacity:0.15;}
+@keyframes float{0%{transform:translateY(100vh) rotate(0deg);opacity:0;}10%{opacity:0.15;}90%{opacity:0.15;}100%{transform:translateY(-100px) rotate(720deg);opacity:0;}}
+
+/* GRID BG */
+body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:
+  linear-gradient(rgba(124,58,237,0.03) 1px, transparent 1px),
+  linear-gradient(90deg, rgba(124,58,237,0.03) 1px, transparent 1px);
+  background-size:50px 50px;z-index:0;pointer-events:none;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;background:rgba(5,5,15,0.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.logo{font-family:'Syne',sans-serif;font-weight:900;font-size:22px;background:linear-gradient(135deg,#a855f7,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer;}
+.nav-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.btn{padding:10px 18px;border-radius:12px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:700;font-size:13px;transition:all 0.3s;position:relative;overflow:hidden;}
+.btn::after{content:'';position:absolute;top:50%;left:50%;width:0;height:0;background:rgba(255,255,255,0.2);border-radius:50%;transform:translate(-50%,-50%);transition:width 0.4s,height 0.4s;}
+.btn:active::after{width:200px;height:200px;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 20px rgba(124,58,237,0.4);}
+.btn-primary:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 8px 30px rgba(124,58,237,0.6);}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted);}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent2);}
+.btn-cyan{background:linear-gradient(135deg,#0891b2,#06b6d4);color:#fff;box-shadow:0 4px 20px rgba(6,182,212,0.3);}
+.btn-cyan:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(6,182,212,0.5);}
+
+/* PAGES */
+.page{display:none;min-height:100vh;padding-top:70px;position:relative;z-index:1;}
+.page.active{display:block;animation:pageIn 0.5s ease;}
+@keyframes pageIn{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+/* HERO */
+.hero{padding:60px 20px 50px;text-align:center;position:relative;}
+.hero-badge{display:inline-block;background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.3);color:var(--accent2);padding:8px 20px;border-radius:50px;font-size:13px;font-weight:600;margin-bottom:24px;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(124,58,237,0.3);}50%{box-shadow:0 0 0 10px rgba(124,58,237,0);}}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(36px,8vw,72px);font-weight:900;line-height:1.05;margin-bottom:16px;}
+.hero h1 .grad{background:linear-gradient(135deg,#a855f7,#06b6d4,#a855f7);background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:gradMove 3s linear infinite;}
+@keyframes gradMove{0%{background-position:0%;}100%{background-position:200%;}}
+.hero p{color:var(--muted);font-size:18px;max-width:500px;margin:0 auto 32px;}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.hero-cta{padding:16px 36px;border-radius:50px;font-size:16px;}
+
+/* STATS */
+.stats{display:flex;justify-content:center;gap:40px;flex-wrap:wrap;padding:20px;margin-bottom:20px;}
+.stat{text-align:center;}
+.stat-num{font-family:'Syne',sans-serif;font-size:28px;font-weight:900;background:linear-gradient(135deg,#a855f7,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-label{color:var(--muted);font-size:13px;}
+
+/* SECTION */
+.section{padding:20px;max-width:1000px;margin:0 auto;}
+.section-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;}
+.section-title{font-family:'Syne',sans-serif;font-size:24px;font-weight:900;}
+
+/* PRODUCT GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:20px;overflow:hidden;transition:all 0.4s cubic-bezier(0.175,0.885,0.32,1.275);cursor:pointer;position:relative;}
+.card:hover{transform:translateY(-8px) scale(1.02);border-color:var(--accent);box-shadow:0 20px 40px rgba(124,58,237,0.25);}
+.card-badge{position:absolute;top:10px;left:10px;background:linear-gradient(135deg,#ef4444,#f97316);color:#fff;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;z-index:1;}
+.card-img{height:150px;background:linear-gradient(135deg,#1a1a3e,#0d0d2e);display:flex;align-items:center;justify-content:center;font-size:52px;position:relative;overflow:hidden;}
+.card-img img{width:100%;height:100%;object-fit:cover;transition:transform 0.4s;}
+.card:hover .card-img img{transform:scale(1.1);}
+.card-body{padding:14px;}
+.card-name{font-size:14px;font-weight:700;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card-desc{font-size:12px;color:var(--muted);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.card-price{color:var(--accent2);font-weight:900;font-size:20px;margin-bottom:10px;}
+.card-seller{font-size:11px;color:var(--muted);margin-bottom:10px;}
+.buy-btn{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;padding:10px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.3s;}
+.buy-btn:hover{transform:scale(1.02);box-shadow:0 4px 15px rgba(124,58,237,0.4);}
+
+/* MODAL */
+.modal-overlay{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);z-index:2000;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(5px);}
+.modal-overlay.open{display:flex;animation:fadeIn 0.3s;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:28px;width:100%;max-width:420px;animation:modalIn 0.4s cubic-bezier(0.175,0.885,0.32,1.275);}
+@keyframes modalIn{from{opacity:0;transform:scale(0.8) translateY(30px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.modal h2{font-family:'Syne',sans-serif;font-size:22px;margin-bottom:6px;}
+.modal p{color:var(--muted);font-size:14px;margin-bottom:20px;}
+.pix-box{background:var(--bg);border:2px dashed var(--accent);border-radius:16px;padding:20px;text-align:center;margin:16px 0;}
+.pix-key{font-size:18px;font-weight:700;color:var(--accent2);word-break:break-all;margin:8px 0;}
+.pix-amount{font-size:28px;font-weight:900;color:var(--success);}
+.qr-placeholder{width:150px;height:150px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:60px;margin:12px auto;}
+.copy-btn{background:var(--accent);color:#fff;border:none;padding:10px 20px;border-radius:10px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;margin-top:8px;transition:all 0.3s;}
+.copy-btn:hover{transform:scale(1.05);}
+.modal-close{float:right;background:var(--surface2);border:none;color:var(--muted);padding:6px 12px;border-radius:8px;cursor:pointer;font-size:18px;}
+
+/* FORM PAGE */
+.form-page{min-height:calc(100vh - 70px);display:flex;align-items:center;justify-content:center;padding:20px;}
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:28px;padding:40px 32px;width:100%;max-width:440px;box-shadow:0 40px 80px rgba(0,0,0,0.5);}
+.form-card h1{font-family:'Syne',sans-serif;font-size:28px;font-weight:900;margin-bottom:6px;}
+.form-card .sub{color:var(--muted);font-size:14px;margin-bottom:28px;}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;}
+input,textarea,select{background:var(--bg);border:1.5px solid var(--border);color:var(--text);padding:14px 16px;border-radius:14px;font-size:15px;font-family:'DM Sans',sans-serif;outline:none;transition:all 0.3s;width:100%;}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,58,237,0.15);}
+textarea{height:90px;resize:vertical;}
+select option{background:var(--surface);}
+.submit-btn{width:100%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;padding:16px;border-radius:14px;font-weight:900;font-size:16px;cursor:pointer;font-family:'Syne',sans-serif;margin-top:8px;transition:all 0.3s;box-shadow:0 8px 25px rgba(124,58,237,0.4);}
+.submit-btn:hover{transform:translateY(-2px);box-shadow:0 12px 35px rgba(124,58,237,0.6);}
+.submit-btn:active{transform:scale(0.98);}
+.msg{padding:14px 16px;border-radius:12px;font-size:14px;margin-bottom:14px;animation:slideIn 0.3s;}
+@keyframes slideIn{from{opacity:0;transform:translateY(-10px);}to{opacity:1;transform:translateY(0);}}
+.msg.success{background:rgba(52,211,153,0.1);color:var(--success);border:1px solid rgba(52,211,153,0.3);}
+.msg.error{background:rgba(248,113,113,0.1);color:var(--error);border:1px solid rgba(248,113,113,0.3);}
+.toggle-link{text-align:center;color:var(--muted);font-size:14px;margin-top:18px;}
+.toggle-link span{color:var(--accent2);cursor:pointer;font-weight:700;text-decoration:underline;}
+.back-link{color:var(--muted);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin-bottom:24px;transition:color 0.2s;}
+.back-link:hover{color:var(--text);}
+.divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:var(--muted);font-size:13px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* IMG UPLOAD */
+.img-upload{border:2px dashed var(--border);border-radius:14px;padding:20px;text-align:center;cursor:pointer;transition:all 0.3s;margin-bottom:4px;}
+.img-upload:hover{border-color:var(--accent);background:rgba(124,58,237,0.05);}
+.img-upload.has-img{border-color:var(--success);background:rgba(52,211,153,0.05);}
+.img-preview{width:100%;height:150px;object-fit:cover;border-radius:10px;margin-top:10px;}
+
+/* USER BADGE */
+.user-badge{background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.3);color:var(--accent2);padding:7px 14px;border-radius:20px;font-size:12px;font-weight:700;}
+
+/* EMPTY */
+.empty{text-align:center;padding:60px 20px;color:var(--muted);grid-column:1/-1;}
+.empty-icon{font-size:56px;display:block;margin-bottom:12px;animation:bounce 2s infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+
+/* TOAST */
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface);border:1px solid var(--border);color:var(--text);padding:14px 24px;border-radius:14px;font-weight:600;z-index:9999;transition:transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275);box-shadow:0 20px 40px rgba(0,0,0,0.5);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* SELLER CARD */
+.my-products-header{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px;margin-bottom:20px;}
+.seller-info h2{font-family:'Syne',sans-serif;font-size:20px;font-weight:900;}
+.seller-info p{color:var(--muted);font-size:13px;}
+
+/* LOADER */
+.loader{display:flex;align-items:center;justify-content:center;gap:8px;padding:40px;color:var(--muted);grid-column:1/-1;}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:dotPulse 1.4s infinite;}
+.dot:nth-child(2){animation-delay:0.2s;}
+.dot:nth-child(3){animation-delay:0.4s;}
+@keyframes dotPulse{0%,100%{transform:scale(1);opacity:0.5;}50%{transform:scale(1.5);opacity:1;}}
+
+/* TABS */
+.tabs{display:flex;gap:8px;background:var(--surface);border-radius:14px;padding:6px;margin-bottom:20px;}
+.tab{flex:1;padding:10px;text-align:center;border-radius:10px;cursor:pointer;font-weight:600;font-size:14px;transition:all 0.3s;color:var(--muted);}
+.tab.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 4px 15px rgba(124,58,237,0.4);}
+
+/* GLOW */
+.glow{animation:glow 2s ease-in-out infinite;}
+@keyframes glow{0%,100%{text-shadow:0 0 10px rgba(124,58,237,0.5);}50%{text-shadow:0 0 20px rgba(168,85,247,0.8),0 0 40px rgba(124,58,237,0.5);}}
+
+/* FLOATING ELEMENTS */
+.float-el{animation:floatEl 3s ease-in-out infinite;}
+@keyframes floatEl{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+
+@media(max-width:480px){
+  .form-card{padding:28px 20px;}
+  .hero h1{font-size:32px;}
+  .stats{gap:20px;}
+}
+</style>
+</head>
+<body>
+
+<!-- PARTICLES -->
+<div id="particles"></div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo" onclick="goPage('home')">🛍️ MarketZero</div>
+  <div class="nav-right" id="nav-actions">
+    <button class="btn btn-primary" onclick="goPage('login')">Entrar</button>
+  </div>
+</nav>
+
+<!-- ===== HOME ===== -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-badge float-el">🚀 Marketplace 100% gratuito</div>
+    <h1>Compre e venda<br/><span class="grad">sem complicação</span></h1>
+    <p>O marketplace brasileiro feito do zero, pra crescer com você. Venda, compre, conecte-se.</p>
+    <div class="hero-btns">
+      <button class="btn btn-primary hero-cta" id="hero-btn" onclick="goPage('login')">Virar Vendedor Grátis →</button>
+      <button class="btn btn-outline hero-cta" onclick="document.getElementById('produtos-section').scrollIntoView({behavior:'smooth'})">Ver Produtos ↓</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-num" id="stat-products">0</div><div class="stat-label">Produtos</div></div>
+    <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Possibilidades</div></div>
+    <div class="stat"><div class="stat-num">🆓</div><div class="stat-label">100% Grátis</div></div>
+  </div>
+
+  <div class="section" id="produtos-section">
+    <div class="section-header">
+      <div class="section-title">🔥 Produtos à venda</div>
+    </div>
+    <div id="products-grid" class="grid">
+      <div class="loader"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOGIN ===== -->
+<div class="page" id="page-login">
+  <div class="form-page">
+    <div class="form-card">
+      <div class="back-link" onclick="goPage('home')">← Voltar à loja</div>
+      <div class="tabs">
+        <div class="tab active" id="tab-cadastro" onclick="setMode(false)">Cadastrar</div>
+        <div class="tab" id="tab-login" onclick="setMode(true)">Entrar</div>
+      </div>
+      <h1 id="auth-title">Criar conta</h1>
+      <p class="sub" id="auth-sub">Grátis. Sem cartão. Começa agora.</p>
+      <div id="auth-msg"></div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="auth-email" placeholder="seu@gmail.com"/>
+      </div>
+      <div class="field">
+        <label>Senha</label>
+        <input type="password" id="auth-pass" placeholder="mínimo 6 caracteres"/>
+      </div>
+      <button class="submit-btn" id="auth-btn" onclick="handleAuth()">Criar Conta Grátis</button>
+      <div class="toggle-link" id="toggle-txt">
+        Já tem conta? <span onclick="setMode(true)">Entrar aqui</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ANUNCIAR ===== -->
+<div class="page" id="page-add">
+  <div class="form-page">
+    <div class="form-card" style="max-width:500px">
+      <div class="back-link" onclick="goPage('home')">← Voltar à loja</div>
+      <h1>📦 Novo Anúncio</h1>
+      <p class="sub">Preencha os detalhes do seu produto</p>
+      <div id="add-msg"></div>
+
+      <div class="field">
+        <label>📸 Foto do Produto</label>
+        <div class="img-upload" id="img-upload-area" onclick="document.getElementById('img-file').click()">
+          <div id="img-upload-text">📷 Clique para escolher uma foto<br/><small style="color:var(--muted)">ou cole um link abaixo</small></div>
+          <img id="img-preview" class="img-preview" style="display:none"/>
+        </div>
+        <input type="file" id="img-file" accept="image/*" style="display:none" onchange="previewImage(this)"/>
+        <input type="url" id="prod-img-url" placeholder="Ou cole link da imagem: https://..." style="margin-top:6px" onchange="previewUrl(this.value)" oninput="previewUrl(this.value)"/>
+      </div>
+
+      <div class="field">
+        <label>Nome do Produto *</label>
+        <input type="text" id="prod-name" placeholder="Ex: Tênis Nike Air Max 90"/>
+      </div>
+
+      <div class="field">
+        <label>Preço (R$) *</label>
+        <input type="number" id="prod-price" placeholder="99.90" step="0.01" min="0"/>
+      </div>
+
+      <div class="field">
+        <label>Categoria</label>
+        <select id="prod-cat">
+          <option value="">Selecione...</option>
+          <option>Roupas e Acessórios</option>
+          <option>Eletrônicos</option>
+          <option>Calçados</option>
+          <option>Casa e Decoração</option>
+          <option>Esportes</option>
+          <option>Beleza</option>
+          <option>Brinquedos</option>
+          <option>Outros</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Descrição</label>
+        <textarea id="prod-desc" placeholder="Descreva seu produto em detalhes..."></textarea>
+      </div>
+
+      <div class="divider">💳 Pagamento via PIX</div>
+
+      <div class="field">
+        <label>Chave PIX *</label>
+        <input type="text" id="prod-pix" placeholder="CPF, email, telefone ou chave aleatória"/>
+      </div>
+
+      <div class="field">
+        <label>Tipo da Chave PIX</label>
+        <select id="prod-pix-type">
+          <option value="CPF">CPF</option>
+          <option value="Email">Email</option>
+          <option value="Telefone">Telefone</option>
+          <option value="Aleatória">Chave Aleatória</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>📱 Foto do QR Code PIX (opcional)</label>
+        <div class="img-upload" id="qr-upload-area" onclick="document.getElementById('qr-file').click()">
+          <div id="qr-upload-text">📷 Clique para adicionar QR Code</div>
+          <img id="qr-preview" class="img-preview" style="display:none"/>
+        </div>
+        <input type="file" id="qr-file" accept="image/*" style="display:none" onchange="previewQR(this)"/>
+      </div>
+
+      <div class="field">
+        <label>WhatsApp / Contato</label>
+        <input type="text" id="prod-contact" placeholder="(11) 99999-9999"/>
+      </div>
+
+      <button class="submit-btn" onclick="addProduct()">🚀 Publicar Anúncio</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MEUS ANÚNCIOS ===== -->
+<div class="page" id="page-meus">
+  <div class="section" style="max-width:900px">
+    <div class="my-products-header">
+      <div class="seller-info">
+        <h2 id="seller-name">Meus Anúncios</h2>
+        <p id="seller-email-txt" style="color:var(--muted);font-size:13px"></p>
+      </div>
+      <button class="btn btn-primary" onclick="goPage('add')">+ Novo Anúncio</button>
+    </div>
+    <div id="my-products-grid" class="grid">
+      <div class="loader"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL COMPRA ===== -->
+<div class="modal-overlay" id="buy-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h2>💳 Pagar com PIX</h2>
+    <p id="modal-product-name">Produto</p>
+    <div class="pix-box">
+      <div style="font-size:13px;color:var(--muted)">Valor a pagar</div>
+      <div class="pix-amount" id="modal-price">R$ 0,00</div>
+      <div style="margin-top:12px;font-size:13px;color:var(--muted)" id="modal-pix-type">Chave PIX</div>
+      <div class="pix-key" id="modal-pix-key">—</div>
+      <button class="copy-btn" onclick="copyPix()">📋 Copiar Chave PIX</button>
+      <div id="modal-qr" style="margin-top:16px;display:none">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:8px">QR Code</div>
+        <img id="modal-qr-img" style="width:150px;height:150px;border-radius:12px;object-fit:cover"/>
+      </div>
+    </div>
+    <div id="modal-contact" style="display:none;margin-top:12px;padding:12px;background:var(--surface2);border-radius:12px;font-size:13px;">
+      <span style="color:var(--muted)">📱 Contato: </span><span id="modal-contact-txt" style="font-weight:700;color:var(--accent2)"></span>
+    </div>
+    <div style="background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.3);border-radius:12px;padding:12px;margin-top:12px;font-size:13px;color:var(--success);">
+      ✅ Após o pagamento, clique abaixo para falar com o vendedor!
+    </div>
+    <button id="whatsapp-btn" onclick="openWhatsApp()" style="width:100%;margin-top:12px;background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:none;padding:14px;border-radius:14px;font-weight:900;font-size:15px;cursor:pointer;font-family:DM Sans,sans-serif;transition:all 0.3s;box-shadow:0 4px 15px rgba(37,211,102,0.4);">💬 Falar com Vendedor no WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var SUPABASE_URL = "https://ekxnvysuaamwcwqvplbv.supabase.co";
+var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVreG52eXN1YWFtd2N3cXZwbGJ2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIzNjA3NjgsImV4cCI6MjA4NzkzNjc2OH0.ykqD8orbp8AXaGCka4apuZNDZw3enpT3aKnZ8mk--GY";
+
+var dbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+var currentUser = null;
+var isLoginMode = false;
+var imgBase64 = null;
+var qrBase64 = null;
+var currentProduct = null;
+
+// PARTICLES
+function createParticles() {
+  var container = document.getElementById("particles");
+  var colors = ["#7c3aed","#a855f7","#06b6d4","#fbbf24","#34d399"];
+  for(var i=0;i<20;i++){
+    var p = document.createElement("div");
+    p.className = "particle";
+    var size = Math.random()*6+3;
+    p.style.cssText = "width:"+size+"px;height:"+size+"px;left:"+Math.random()*100+"%;background:"+colors[Math.floor(Math.random()*colors.length)]+";animation-duration:"+(Math.random()*15+10)+"s;animation-delay:"+(Math.random()*10)+"s;";
+    container.appendChild(p);
+  }
+}
+
+// TOAST
+function showToast(msg, emoji) {
+  var t = document.getElementById("toast");
+  t.textContent = (emoji||"✅") + " " + msg;
+  t.classList.add("show");
+  setTimeout(function(){ t.classList.remove("show"); }, 3000);
+}
+
+// PAGES
+function goPage(page) {
+  document.querySelectorAll(".page").forEach(function(p){ p.classList.remove("active"); });
+  document.getElementById("page-"+page).classList.add("active");
+  window.scrollTo(0,0);
+  if(page === "meus") loadMyProducts();
+}
+
+// AUTH MODE
+function setMode(login) {
+  isLoginMode = login;
+  document.getElementById("auth-title").textContent = login ? "Bem-vindo de volta" : "Criar conta";
+  document.getElementById("auth-sub").textContent = login ? "Entre na sua conta de vendedor" : "Grátis. Sem cartão. Começa agora.";
+  document.getElementById("auth-btn").textContent = login ? "Entrar na Conta" : "Criar Conta Grátis";
+  document.getElementById("toggle-txt").innerHTML = login
+    ? 'Não tem conta? <span onclick="setMode(false)">Cadastrar grátis</span>'
+    : 'Já tem conta? <span onclick="setMode(true)">Entrar aqui</span>';
+  document.getElementById("tab-cadastro").classList.toggle("active", !login);
+  document.getElementById("tab-login").classList.toggle("active", login);
+  document.getElementById("auth-msg").innerHTML = "";
+}
+
+function showMsg(id, text, type) {
+  document.getElementById(id).innerHTML = '<div class="msg '+type+'">'+text+'</div>';
+}
+
+// AUTH
+async function handleAuth() {
+  var email = document.getElementById("auth-email").value.trim();
+  var pass = document.getElementById("auth-pass").value;
+  if(!email||!pass){ showMsg("auth-msg","❌ Preencha email e senha!","error"); return; }
+  if(pass.length < 6){ showMsg("auth-msg","❌ Senha precisa ter pelo menos 6 caracteres!","error"); return; }
+
+  document.getElementById("auth-btn").textContent = "Aguarde...";
+  var result = isLoginMode
+    ? await dbClient.auth.signInWithPassword({email:email,password:pass})
+    : await dbClient.auth.signUp({email:email,password:pass});
+
+  document.getElementById("auth-btn").textContent = isLoginMode ? "Entrar na Conta" : "Criar Conta Grátis";
+
+  if(result.error){ showMsg("auth-msg","❌ "+result.error.message,"error"); return; }
+
+  if(!isLoginMode){
+    // Auto login after signup
+    var loginResult = await dbClient.auth.signInWithPassword({email:email,password:pass});
+    if(loginResult.error){
+      showMsg("auth-msg","✅ Conta criada! Verifique seu email para confirmar.","success");
+    } else {
+      currentUser = loginResult.data.user;
+      updateNav();
+      goPage("home");
+      showToast("Conta criada com sucesso!", "🎉");
+      loadProducts();
+    }
+  } else {
+    currentUser = result.data.user;
+    updateNav();
+    goPage("home");
+    showToast("Bem-vindo de volta!", "🎉");
+    loadProducts();
+  }
+}
+
+// IMAGE PREVIEW
+function previewImage(input) {
+  if(!input.files||!input.files[0]) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    imgBase64 = e.target.result;
+    var prev = document.getElementById("img-preview");
+    prev.src = imgBase64;
+    prev.style.display = "block";
+    document.getElementById("img-upload-text").style.display = "none";
+    document.getElementById("img-upload-area").classList.add("has-img");
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+function previewUrl(url) {
+  if(!url || !url.startsWith("http")) return;
+  var prev = document.getElementById("img-preview");
+  prev.src = url;
+  prev.style.display = "block";
+  document.getElementById("img-upload-text").style.display = "none";
+  document.getElementById("img-upload-area").classList.add("has-img");
+  imgBase64 = null;
+}
+
+function previewQR(input) {
+  if(!input.files||!input.files[0]) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    qrBase64 = e.target.result;
+    var prev = document.getElementById("qr-preview");
+    prev.src = qrBase64;
+    prev.style.display = "block";
+    document.getElementById("qr-upload-text").style.display = "none";
+    document.getElementById("qr-upload-area").classList.add("has-img");
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+// ADD PRODUCT
+async function addProduct() {
+  var name = document.getElementById("prod-name").value.trim();
+  var price = document.getElementById("prod-price").value;
+  var desc = document.getElementById("prod-desc").value.trim();
+  var pix = document.getElementById("prod-pix").value.trim();
+  var pixType = document.getElementById("prod-pix-type").value;
+  var contact = document.getElementById("prod-contact").value.trim();
+  var cat = document.getElementById("prod-cat").value;
+  var imgUrl = document.getElementById("prod-img-url").value.trim();
+
+  if(!name||!price){ showMsg("add-msg","❌ Nome e preço são obrigatórios!","error"); return; }
+  if(!pix){ showMsg("add-msg","❌ Chave PIX é obrigatória!","error"); return; }
+
+  var pixTypeVal = document.getElementById("prod-pix-type").value;
+  var pixError = "";
+  if(pixTypeVal === "CPF") {
+    var cpfClean = pix.replace(/\D/g,"");
+    if(cpfClean.length !== 11) pixError = "CPF deve ter 11 digitos! Ex: 000.000.000-00";
+  } else if(pixTypeVal === "Email") {
+    if(!pix.includes("@") || !pix.includes(".")) pixError = "Email invalido! Ex: seu@gmail.com";
+  } else if(pixTypeVal === "Telefone") {
+    var telClean = pix.replace(/\D/g,"");
+    if(telClean.length < 10 || telClean.length > 11) pixError = "Telefone deve ter 10 ou 11 digitos! Ex: (11) 99999-9999";
+  } else if(pixTypeVal === "Aleatoria") {
+    if(pix.length < 32) pixError = "Chave aleatoria deve ter pelo menos 32 caracteres!";
+  }
+  if(pixError){ showMsg("add-msg","Chave PIX invalida: "+pixError,"error"); return; }
+
+  var userResult = await dbClient.auth.getUser();
+  var user = userResult.data.user;
+  if(!user){ showMsg("add-msg","❌ Você precisa estar logado!","error"); goPage("login"); return; }
+
+  document.querySelector("#page-add .submit-btn").textContent = "Publicando...";
+
+  var imageToSave = imgBase64 || imgUrl || null;
+
+  var result = await dbClient.from("products").insert({
+    name: name,
+    price: parseFloat(price),
+    description: desc || null,
+    image: imageToSave,
+    category: cat || null,
+    pix_key: pix,
+    pix_type: pixType,
+    qr_code: qrBase64 || null,
+    contact: contact || null,
+    seller_id: user.id,
+    seller_email: user.email
+  });
+
+  document.querySelector("#page-add .submit-btn").textContent = "🚀 Publicar Anúncio";
+
+  if(result.error){
+    showMsg("add-msg","❌ "+result.error.message,"error");
+  } else {
+    showMsg("add-msg","✅ Anúncio publicado com sucesso!","success");
+    showToast("Produto publicado!", "🎉");
+    document.getElementById("prod-name").value="";
+    document.getElementById("prod-price").value="";
+    document.getElementById("prod-desc").value="";
+    document.getElementById("prod-pix").value="";
+    document.getElementById("prod-contact").value="";
+    document.getElementById("prod-img-url").value="";
+    document.getElementById("img-preview").style.display="none";
+    document.getElementById("img-upload-text").style.display="block";
+    document.getElementById("qr-preview").style.display="none";
+    document.getElementById("qr-upload-text").style.display="block";
+    imgBase64 = null; qrBase64 = null;
+    loadProducts();
+  }
+}
+
+// LOAD PRODUCTS
+async function loadProducts() {
+  var result = await dbClient.from("products").select("*").order("created_at",{ascending:false});
+  var products = result.data || [];
+  document.getElementById("stat-products").textContent = products.length;
+  renderProducts(products, "products-grid");
+}
+
+async function loadMyProducts() {
+  var userResult = await dbClient.auth.getUser();
+  var user = userResult.data.user;
+  if(!user) return;
+  var result = await dbClient.from("products").select("*").eq("seller_id",user.id).order("created_at",{ascending:false});
+  renderProducts(result.data || [], "my-products-grid", true);
+}
+
+function renderProducts(products, gridId, isMine) {
+  var grid = document.getElementById(gridId);
+  if(!products||products.length===0){
+    grid.innerHTML = '<div class="empty"><span class="empty-icon">'+(isMine?'📦':'🏪')+'</span>'+(isMine?'Você ainda não tem anúncios.<br/>Crie seu primeiro!':'Nenhum produto ainda.<br/>Seja o primeiro vendedor!')+'</div>';
+    return;
+  }
+  var html = "";
+  products.forEach(function(p){
+    var imgHtml = p.image
+      ? '<img src="'+p.image+'" alt="'+p.name+'" onerror="this.parentNode.innerHTML=\'📦\'"/>'
+      : "📦";
+    var catBadge = p.category ? '<div class="card-badge">'+p.category+'</div>' : '';
+    var deleteBtn = isMine ? '<button onclick="deleteProduct(\''+p.id+'\',event)" style="width:100%;background:rgba(248,113,113,0.15);color:#f87171;border:1px solid rgba(248,113,113,0.3);padding:8px;border-radius:10px;cursor:pointer;font-weight:600;font-size:12px;margin-top:6px;transition:all 0.3s" onmouseover="this.style.background=\'rgba(248,113,113,0.3)\'" onmouseout="this.style.background=\'rgba(248,113,113,0.15)\'">🗑️ Remover</button>' : '';
+    var seller = p.seller_email ? '<div class="card-seller">👤 '+p.seller_email.split('@')[0]+'</div>' : '';
+    html += '<div class="card">'+catBadge
+      +'<div class="card-img">'+imgHtml+'</div>'
+      +'<div class="card-body">'
+      +'<div class="card-name">'+p.name+'</div>'
+      +(p.description?'<div class="card-desc">'+p.description+'</div>':'')
+      +'<div class="card-price">R$ '+parseFloat(p.price).toFixed(2)+'</div>'
+      +seller
+      +'<button class="buy-btn" onclick="openBuyModal('+JSON.stringify(p).replace(/"/g,"&quot;")+')">💳 Comprar com PIX</button>'
+      +deleteBtn
+      +'</div></div>';
+  });
+  grid.innerHTML = html;
+}
+
+// BUY MODAL
+function openBuyModal(p) {
+  currentProduct = p;
+  document.getElementById("modal-product-name").textContent = "🛍️ "+p.name;
+  document.getElementById("modal-price").textContent = "R$ "+parseFloat(p.price).toFixed(2);
+  document.getElementById("modal-pix-type").textContent = (p.pix_type||"Chave")+":";
+  document.getElementById("modal-pix-key").textContent = p.pix_key || "Não informado";
+  var qrDiv = document.getElementById("modal-qr");
+  if(p.qr_code){ qrDiv.style.display="block"; document.getElementById("modal-qr-img").src=p.qr_code; }
+  else{ qrDiv.style.display="none"; }
+  var contactDiv = document.getElementById("modal-contact");
+  if(p.contact){ contactDiv.style.display="block"; document.getElementById("modal-contact-txt").textContent=p.contact; }
+  else{ contactDiv.style.display="none"; }
+  document.getElementById("buy-modal").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("buy-modal").classList.remove("open");
+}
+
+function copyPix() {
+  if(!currentProduct||!currentProduct.pix_key) return;
+  navigator.clipboard.writeText(currentProduct.pix_key).then(function(){
+    showToast("Chave PIX copiada!", "📋");
+  }).catch(function(){
+    showToast("Chave: "+currentProduct.pix_key, "📋");
+  });
+}
+
+function openWhatsApp() {
+  if(!currentProduct) return;
+  var contact = currentProduct.contact || "";
+  var tel = contact.replace(/\D/g,"");
+  if(!tel || tel.length < 10) {
+    showToast("Vendedor nao informou WhatsApp!", "⚠️");
+    return;
+  }
+  if(tel.length === 10 || tel.length === 11) tel = "55" + tel;
+  var msg = encodeURIComponent("Ola! Vi seu anuncio de *" + currentProduct.name + "* por *R$ " + parseFloat(currentProduct.price).toFixed(2) + "* no MarketZero. Ja fiz o pagamento via PIX e gostaria de combinar a entrega!");
+  window.open("https://wa.me/" + tel + "?text=" + msg, "_blank");
+}
+
+// DELETE
+async function deleteProduct(id, event) {
+  event.stopPropagation();
+  if(!confirm("Remover este anúncio?")) return;
+  await dbClient.from("products").delete().eq("id",id);
+  showToast("Anúncio removido!", "🗑️");
+  loadMyProducts();
+  loadProducts();
+}
+
+// NAV
+function updateNav() {
+  var nav = document.getElementById("nav-actions");
+  var heroBtn = document.getElementById("hero-btn");
+  if(currentUser){
+    var nome = currentUser.email.split("@")[0];
+    nav.innerHTML = '<span class="user-badge">👤 '+nome+'</span>'
+      +' <button class="btn btn-cyan" onclick="goPage(\'add\')" style="padding:8px 14px">+ Anunciar</button>'
+      +' <button class="btn btn-outline" onclick="goPage(\'meus\')" style="padding:8px 14px">Meus Anúncios</button>'
+      +' <button class="btn btn-outline" onclick="doLogout()" style="padding:8px 12px">Sair</button>';
+    if(heroBtn){ heroBtn.textContent="+ Criar Anúncio →"; heroBtn.onclick=function(){ goPage("add"); }; }
+    document.getElementById("seller-name").textContent = "Olá, "+nome+"! 👋";
+    document.getElementById("seller-email-txt").textContent = currentUser.email;
+  } else {
+    nav.innerHTML = '<button class="btn btn-primary" onclick="goPage(\'login\')">Entrar</button>';
+    if(heroBtn){ heroBtn.textContent="Virar Vendedor Grátis →"; heroBtn.onclick=function(){ goPage("login"); }; }
+  }
+}
+
+async function doLogout() {
+  await dbClient.auth.signOut();
+  currentUser = null;
+  updateNav();
+  goPage("home");
+  showToast("Até logo!", "👋");
+}
+
+// INIT
+window.addEventListener("DOMContentLoaded", async function() {
+  createParticles();
+
+  dbClient.auth.onAuthStateChange(function(_e, session){
+    currentUser = session ? session.user : null;
+    updateNav();
+  });
+
+  var userResult = await dbClient.auth.getUser();
+  currentUser = userResult.data.user;
+  updateNav();
+  loadProducts();
+
+  // Close modal on overlay click
+  document.getElementById("buy-modal").addEventListener("click", function(e){
+    if(e.target === this) closeModal();
+  });
+});
+</script>
+</body>
+</html>
